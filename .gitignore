@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Generated data and figures
+data/*
+!data/README.md
+!data/.gitkeep
+figures/*
+!figures/README.md
+!figures/.gitkeep
+
+# Large scientific data
+*.npy
+*.npz
+*.nc
+*.mat
+*.hdf
+*.h5
+*.par
+*.vSEan
+*.txt
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.old
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
