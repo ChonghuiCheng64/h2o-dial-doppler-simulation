@@ -1,0 +1,393 @@
+%% Converted from Markdown using Markdown to CAS LaTeX Tool.
+\documentclass[a4paper,fleqn]{cas-sc}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array,calc}
+\usepackage{caption}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+\newcommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Simulation Study on the Impact of}
+\shortauthors{Cheng et~al.}
+
+\title[mode=title]{Simulation Study on the Impact of Platform-Motion-Induced Doppler Shift on Water Vapor DIAL Profiling}
+
+\author[1]{Chonghui Cheng}
+\author[1]{Xifeng Cao}
+\author[1]{Qun Liu}
+\author[1]{Dong Liu}
+\cormark[1]
+\ead{to be added}
+
+\affiliation[1]{organization={Affiliation to be added},
+            addressline={to be added},
+            city={to be added},
+            postcode={to be added},
+            state={to be added},
+            country={to be added}}
+
+\cortext[1]{Corresponding author to be added.}
+
+\begin{abstract}
+Differential absorption lidar (DIAL) is a powerful active remote-sensing technique for retrieving high-resolution atmospheric water vapor (H\textsubscript{2}O) profiles. Yet DIAL is inherently sensitive to laser frequency stability because the retrieval depends on an accurate differential absorption cross section between an online (strong-absorption wavelength) and an offline (weak-absorption wavelength). The line-of-sight component of platform velocity (airborne or spaceborne) produces a Doppler shift that moves the transmitted laser frequency relative to the theoretical absorption line, altering the effective cross sections and potentially biasing retrieved profiles. In this paper we quantify the resulting relative retrieval error, denoted $\varepsilon_N$, using a simulation framework that couples a Doppler-shift forward model to a representative $\sim$823 nm H\textsubscript{2}O DIAL configuration. For typical airborne attitude errors (1\textdegree{}, 120 m s\textsuperscript{-1}), $|\varepsilon_N|$ remains below 0.20 \% up to 12 km, while an expanded airborne sweep reaches 1.87 \% only for a fast-platform, aggressive-pointing case (250 m s\textsuperscript{-1}, 5\textdegree{}). For spaceborne configurations (7 km s\textsuperscript{-1}, 0.01--0.2 mrad pointing), $|\varepsilon_N|$ stays below 0.18 \% up to 16 km. These results indicate that platform-motion Doppler shifts are best treated as a pointing-uncertainty-driven bias term unless the instantaneous line-of-sight geometry is independently known. The framework is general and can be straightforwardly extended to other H\textsubscript{2}O absorption bands or DIAL species.
+\end{abstract}
+
+\begin{keywords}
+to be added
+\end{keywords}
+
+\maketitle
+
+\subsection*{INTRODUCTION}
+
+Atmospheric water vapor is a critical regulator of the Earth's radiative budget, hydrological cycle, and atmospheric dynamics, yet its spatiotemporal distribution remains a significant source of errors in climate and numerical models \cite{ref1,ref2}. Traditional observational networks (radiosondes) offer only sparse spatiotemporal coverage, while passive satellite sounders suffer from coarse vertical resolution and are largely limited to clear-sky conditions. Radio occultation techniques provide better vertical resolution but lack the ability to resolve the lower troposphere with sufficient detail in many situations. Active remote sensing by differential absorption lidar (DIAL) provides one of the few approaches capable of retrieving high vertical-resolution water-vapor profiles with sub-kilometer resolution, day or night, from ground-based \cite{ref3,ref4,ref17}, airborne \cite{ref5,ref6,ref8,ref16}, and prospective spaceborne platforms \cite{ref7,ref15}. Numerous airborne H\textsubscript{2}O DIAL systems have demonstrated the technique's maturity, including the DLR WALES instrument deployed on HALO \cite{ref5,ref9} and coordinated airborne intercomparison campaigns \cite{ref16}. Spaceborne deployment is currently being studied as a way to provide global tropospheric water-vapor profiles for numerical weather prediction and climate studies \cite{ref7,ref15}.
+
+The retrieval of DIAL is highly dependent on the differential absorption cross section $\Delta\sigma$ between the online (strong-absorption) and offline (weak-absorption) wavelengths, and is therefore extremely sensitive to the frequency stability of the emission wavelength \cite{ref10}. Several Doppler effects related to absorption line shape need to be distinguished: molecular Doppler broadening is already included in HITRAN-based line shape calculations \cite{ref11}; Rayleigh--Doppler (RD) broadening alters the effective spectral weights of the echo \cite{ref12,ref13}; and the overall Doppler shift caused by platform motion along the line-of-sight component shifts the emission center frequency relative to the absorption line, thus introducing a height-dependent systematic bias. Although quantitative analyses of IPDA/CO\textsubscript{2} column-integrated measurements exist \cite{ref14}, a quantitative framework for mapping platform motion $\Delta\nu$ to height-resolved retrieval error for H\textsubscript{2}O-DIAL profiling remains relatively lacking.
+
+To fill this gap, this paper proposes a simulation framework: coupling the $\Delta\nu$ generated by the platform kinematics with a HITRAN-based H\textsubscript{2}O absorption cross-section lookup table, calculating $\Delta\sigma_D$($z$) under Doppler shift with RD-broadened online cross sections, and thereby obtaining the relative retrieval error $\varepsilon_N(z)$. Taking a representative $\sim$823 nm DIAL design as an example, we sweep typical airborne scenarios ($v$ = 50--250 m s\textsuperscript{-1}, $\alpha = 0.5^\circ$--5\textdegree{}) and near-Earth orbit space scenarios ($v$ $\approx$ 7 km s\textsuperscript{-1}, $\theta = 0.01$--0.2 mrad) and examine the impact of RD broadening on the error magnitude. To maintain the separability of the problem, the framework deliberately excludes noise models, multiple scattering, or highly dependent weighting of the Rayleigh/Mie ratio, so that the platform motion term can be evaluated as a separate source of systematic bias.
+
+This paper is organized as follows. The MATERIALS AND METHODS section describes the DIAL principle, the atmosphere and cross-section model, the Doppler-shift forward model and overall simulation framework, the RD broadening correction, and the error-propagation formulation. The RESULTS section presents the cross-section sensitivity to frequency offset and the airborne and spaceborne $\varepsilon_N(z)$ profiles. The DISCUSSION interprets the altitude dependence of the retrieval error, compares the airborne and spaceborne regimes, examines the role of RD broadening, and outlines limitations and future extensions.
+
+\subsection*{MATERIALS AND METHODS}
+
+\subsubsection*{Water Vapor DIAL Principle}
+
+The DIAL technique exploits the wavelength-dependent absorption of atmospheric gases to isolate their concentration signals. A short laser pulse is transmitted at two carefully selected wavelengths: an online wavelength $\nu_{\mathrm{on}}$ positioned at a strong H\textsubscript{2}O absorption line, and an offline wavelength $\nu_{\mathrm{off}}$ placed in a nearby region of weak absorption. Because aerosol and molecular backscatter are much less wavelength-sensitive than molecular absorption, the two-wavelength differencing scheme effectively cancels height-dependent variations in aerosol backscatter, leaving behind only the frequency-dependent absorption signature of water vapor. For a single-scattering, the number density of water vapor at altitude $z$ is retrieved from the normalized ratio of on/off backscatter signals by Equation (1) (The stepwise derivation is described in the Derivation S1 in the Supplementary Material) \cite{ref10,ref17}.
+
+\[
+N_{\mathrm{H_2O}}(z) \;=\; \frac{1}{2\,\Delta\sigma(z)}\,\frac{d}{dz}\,\ln\!\left[\frac{P_{\mathrm{off}}(z)}{P_{\mathrm{on}}(z)}\right],
+\tag{1}
+\]
+
+where $\Delta\sigma$($z$) = $\sigma_{\mathrm{on}}$($z$) - $\sigma_{\mathrm{off}}$($z$) is the differential absorption cross section. The logarithmic ratio in Equation (1) isolates the height derivative of the differential two-way atmospheric transmission, which is proportional to the local water vapor number density. The retrieved concentration is inversely proportional to $\Delta\sigma$---the difference in absorption strength between the two wavelengths. For this differencing to be effective, online and offline wavelengths are chosen sufficiently close that molecular and Rayleigh backscatter coefficients are nearly equal, allowing them to cancel in the ratio.
+
+Because the retrieval depends critically on $\Delta\sigma$, any perturbation in the differential absorption cross section translates directly into a relative retrieval error (The stepwise derivation is described in the Derivation S1 in the Supplementary Material):
+
+\[
+\frac{N_D(z) - N_0(z)}{N_0(z)} \;=\; \frac{\Delta\sigma_0(z)}{\Delta\sigma_D(z)} - 1
+\;\equiv\; \varepsilon_N(z),
+\tag{2}
+\]
+
+where the subscript 0 denotes the nominal (zero-shift) cross section assumed in the retrieval and the subscript D denotes the actual cross section experienced by the Doppler-shifted laser. The relative retrieval error $\varepsilon_N(z)$ is the central quantity evaluated in this work.
+
+In this study we consider a representative $\sim$823 nm H\textsubscript{2}O DIAL configuration close to the wavelength pair evaluated in a recent space-based sensitivity study \cite{ref15}. The detailed spectral parameters, atmospheric profiles, and Doppler-shift implementation are introduced in the following subsections, where the first-order bias induced by platform motion is quantified.
+
+\subsubsection{\texorpdfstring{Atmospheric Model and H\textsubscript{2}O Cross-Section Look-Up Table}{Atmospheric Model and H2O Cross-Section Look-Up Table}}\label{atmospheric-model-and-h2o-cross-section-look-up-table}
+
+Pressure $p$($z$) and temperature $T$($z$) are taken from the U.S. Standard Atmosphere and interpolated onto a uniform 0.3 km altitude grid spanning 0--40 km (134 levels). These profiles define the layer-dependent atmospheric state used to select the H\textsubscript{2}O absorption cross sections. The corresponding water-vapor number density profile is retained for consistency with the DIAL profiling framework, although the first-order Doppler-induced relative error evaluated here depends primarily on the perturbation of the differential absorption cross section.
+
+Water-vapor absorption cross sections are obtained from a precomputed line-by-line HITRAN-based Py4CAtS look-up table (LUT). The LUT has dimensions of 45 pressure levels $\times$ 300 temperature levels $\times$ 64866 wavenumber samples, spanning pressures of 10--10\textsuperscript{5} Pa and temperatures of 170--319.5 K. To resolve MHz-scale platform-motion Doppler shifts, the stored spectral grid consists of two high-resolution windows around the online and offline wavelengths (12151.3997--12152.2403 cm\textsuperscript{-1} and 12153.9749--12153.9776 cm\textsuperscript{-1}), with a target wavenumber spacing of 1.30 $\times$ 10\textsuperscript{-5} cm\textsuperscript{-1}, corresponding to about 0.390 MHz. This sub-MHz spectral sampling reduces discretization artifacts in the local cross-section slope near the online wavelength. The LUT uses Voigt line shapes and therefore intrinsically incorporates molecular Doppler broadening, pressure broadening, and pressure-induced line shifts as captured by the HITRAN line parameters. For each altitude layer $z$, $\sigma_{\mathrm{on}}(\nu,z)$ and $\sigma_{\mathrm{off}}(\nu,z)$ are obtained by linear interpolation in pressure, temperature, and wavenumber at $\nu_{\mathrm{on}}$ + $\Delta\nu$ and $\nu_{\mathrm{off}}$ + $\Delta\nu$, with $\Delta\nu = 0$ for the nominal cross sections and $\Delta\nu$ equal to the platform-motion-induced Doppler shift for the perturbed cross sections. The extracted frequency-offset axis used for error propagation is sampled at 1 MHz resolution over $\pm$200 MHz, which spans all platform-motion Doppler shifts considered in this study. Because the offline wavelength lies in a weak, spectrally flat absorption region, its frequency sensitivity is small compared with that of the online wavelength; the offline channel is nevertheless shifted and interpolated consistently in the first-order error calculation.
+
+\subsubsection*{Doppler Shift Modeling and Simulation Framework}
+
+Figure 1 summarizes the numerical workflow used in this study. Platform-motion parameters, DIAL wavelength settings, the standard atmospheric profile, and the HITRAN-based H\textsubscript{2}O cross-section LUT are treated as independent inputs. The platform-Doppler module first converts velocity and pointing geometry into an equivalent frequency shift $\Delta\nu$, while the cross-section module extracts the nominal and shifted online/offline cross sections at the atmospheric pressure and temperature of each altitude layer. The Rayleigh--Doppler treatment described in the next subsection is used as the default effective-cross-section model, with the single-frequency case retained only for sensitivity comparison.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/simulation_flowchart.png}
+\caption{End-to-end simulation framework. Inputs (blue) feed two parallel processing modules (orange): a Doppler-shift forward model (Equations 3--5) and the H\textsubscript{2}O absorption cross-section LUT extraction. The two streams merge in a Doppler-shift correction and Rayleigh--Doppler broadening block (green dashed box; Equations 6--9), which feeds a differential-cross-section error-propagation model (purple; Equation 2) that produces the altitude-resolved retrieval error $\varepsilon_N(z)$ and correction factor C(z) (gray output).}
+\label{fig:simulation-flowchart}
+\end{figure}
+
+The resulting nominal and shifted differential cross sections, $\Delta\sigma_0$($z$) and $\Delta\sigma_D$($z$), are then passed to the error-propagation module. Equation (2) is evaluated layer by layer to obtain $\varepsilon_N(z)$, and the same ratio defines the multiplicative correction factor $C(z)$ = $\Delta\sigma_0$($z$)/$\Delta\sigma_D$($z$) when the instantaneous LOS geometry is known.
+
+The platform-motion-induced Doppler shift between the laser source and a backscattering atmospheric volume arises from the LOS component of the platform velocity. In this study $\Delta\nu$ is defined as the effective positive frequency displacement used for the sensitivity calculations; reversing the LOS velocity would reverse the sign of the bias while leaving the first-order magnitude nearly unchanged. For a two-way path the round-trip Doppler shift is
+
+\[
+\Delta \nu \;=\; \frac{2 v_{\mathrm{LOS}}}{c}\, \nu_0,
+\tag{3}
+\]
+
+where $\nu_0$ is the laser center frequency and \emph{c} is the speed of light. The LOS velocity component $v$\textsubscript{LOS} depends on the platform-specific geometry. For an airborne platform flying approximately horizontally and viewing near nadir, $\alpha$ is defined as the effective along-track departure of the laser LOS from exact nadir. Attitude errors, beam-steering offsets, and laser-mounting misalignment can therefore be represented by
+
+\[
+v_{\mathrm{LOS,\,airborne}} \;=\; v\,\sin\alpha,
+\tag{4}
+\]
+
+with $v$ the aircraft horizontal speed. For a spaceborne, near-nadir-pointing DIAL, $\theta$ is treated as the along-track pointing offset, or equivalently the small-angle LOS projection onto the orbital-velocity direction. The dominant velocity projection is then
+
+\[
+v_{\mathrm{LOS,\,spaceborne}} \;\approx\; v\,\theta \quad (\theta \ll 1\ \mathrm{rad}).
+\tag{5}
+\]
+
+We evaluate the airborne case for $v$ $\in$ \{50, 100, 120, 150, 200, 250\} m s\textsuperscript{-1} and $\alpha \in$ \{0.5\textdegree{}, 1\textdegree{}, 2\textdegree{}, 5\textdegree{}\}, spanning slow to fast airborne operation and typical to aggressive attitude or pointing excursions. The spaceborne case is evaluated for $v$ = 7 km s\textsuperscript{-1} and $\theta \in$ \{0.01, 0.05, 0.1, 0.2\} mrad, representing nominal to degraded along-track pointing offsets for a near-Earth-orbit platform. A graphical water-vapor DIAL simulation environment was used as a front-end for configuring scenarios, inspecting echo-signal diagnostics, and exporting numerical outputs and figures (Fig. 2). The screenshot in Fig. 2 shows the interface in a representative spaceborne-mode configuration; the quantitative results reported below are generated from the explicit parameter ranges listed above using the scripted Python workflow rather than from the single set of GUI values displayed in the screenshot.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/simulation_software.png}
+\caption{Water vapor DIAL simulation software interface. The graphical simulation environment couples platform parameters, transmitter and receiver parameters, atmospheric/scenario settings, echo-signal diagnostics, and export functions. The screenshot shows a representative spaceborne-mode interface configuration; the quantitative results are generated from the parameter ranges specified in the Methods.}
+\label{fig:simulation-software}
+\end{figure}
+
+\subsubsection*{Rayleigh--Doppler Broadening of the Backscattered Spectrum}
+
+Equation (1) implicitly assumes that the absorption cross section is sampled at a single laser frequency. In reality, even for a perfectly monochromatic transmitted pulse, the molecularly Rayleigh-backscattered return is Doppler-broadened by the thermal motion of the air molecules from which it scatters. This Rayleigh--Doppler (RD) effect is distinct from the platform-motion-induced bulk frequency shift described above: platform motion shifts the laser center frequency relative to the absorption line, whereas RD broadening changes the spectral distribution of the molecular backscattered return. The DIAL receiver therefore senses an \emph{effective} cross section obtained by averaging the absorption line shape over the broadened return spectrum \cite{ref12,ref13}:
+
+\[
+\sigma_{\mathrm{on,\,eff}}(\nu_0, z)
+= \int \sigma_{\mathrm{on}}(\nu', z)\, G\!\left(\nu_0 - \nu';\, \sigma_{\mathrm{RD}}(z)\right) d\nu',
+\tag{6}
+\]
+
+where $G(\cdot;\sigma_{\mathrm{RD}})$ is a normalized Gaussian with 1-$\sigma$ half-width
+
+\[
+\sigma_{\mathrm{RD}}(z) \;=\; \frac{2\nu_0}{c}\,\sqrt{\frac{R\,T(z)}{M_{\mathrm{air}}}},
+\tag{7}
+\]
+
+and \emph{R} = 8.314 J mol\textsuperscript{-1} K\textsuperscript{-1} and \emph{M}\textsubscript{air} = 0.02897 kg mol\textsuperscript{-1} are the universal gas constant and the dry-air molar mass, respectively. The factor of 2 arises because Equation (7) accounts for the round-trip Doppler shift seen by a thermally moving scatterer in the backward direction. For the present 823 nm system, $\sigma_{\mathrm{RD}}$ $\approx$ 699 MHz (FWHM $\approx$ 1646 MHz) at the surface ($T$ = 288 K) and decreases to $\sigma_{\mathrm{RD}}$ $\approx$ 606 MHz (FWHM $\approx$ 1427 MHz) at 12 km altitude ($T$ $\approx$ 217 K). These widths are comparable to and even exceed the H\textsubscript{2}O line FWHM at high altitudes where pressure broadening is weak, so the RD convolution can substantially modify the effective online cross section.
+
+In the Doppler-shifted calculations, the convolution center is moved from $\nu_{\mathrm{on}}$ to $\nu_{\mathrm{on}}$ + $\Delta\nu$, so that the RD-broadened effective online cross section is evaluated consistently for both the nominal and shifted cases. Because the offline wavelength lies in a weak and spectrally flat absorption region over the RD kernel width, applying the same convolution changes $\sigma_{\mathrm{off}}$ negligibly; therefore, the offline channel is left unconvolved in this first-order treatment.
+
+Equation (6) is implemented numerically by extracting $\sigma_{\mathrm{on}}(\nu,z)$ on a wide $\pm$3500 MHz buffer grid at 1 MHz resolution, applying a Gaussian filter with standard deviation $\sigma_{\mathrm{RD}}$($z$) using \texttt{scipy.ndimage.gaussian\_filter1d}, and extracting the central $\pm$200 MHz window for use in subsequent error-propagation calculations. The $\pm$3500 MHz buffer corresponds to roughly five RD standard deviations for the 823 nm return, which is sufficient to contain the Gaussian kernel used in the convolution. Because the absorption line shape and $\sigma$\_RD both vary with the local atmospheric state, the RD convolution is repeated independently at each altitude layer.
+
+\subsubsection*{Error Propagation}
+
+For each altitude layer, the nominal and Doppler-shifted differential absorption cross sections are defined as
+
+\[
+\Delta\sigma_0(z) \;=\; \sigma_{\mathrm{on,\,eff}}(\nu_{\mathrm{on}}, z) - \sigma_{\mathrm{off}}(\nu_{\mathrm{off}}, z),
+\tag{8}
+\]
+
+\[
+\Delta\sigma_D(z) \;=\; \sigma_{\mathrm{on,\,eff}}(\nu_{\mathrm{on}}+\Delta\nu, z) - \sigma_{\mathrm{off}}(\nu_{\mathrm{off}}+\Delta\nu, z).
+\tag{9}
+\]
+
+Substituting these quantities into Equation (2) gives the altitude-resolved Doppler-induced relative retrieval error evaluated in this study. When the instantaneous platform velocity and LOS geometry are known, the same ratio can also be interpreted as a multiplicative first-order correction factor,
+
+\[
+C(z) \;=\; \frac{\Delta\sigma_0(z)}{\Delta\sigma_D(z)}
+\tag{10}
+\]
+
+In practice, this correction is only applicable when the actual LOS geometry is known with sufficient accuracy. Otherwise, especially for nadir-viewing spaceborne operation, the evaluated pointing offsets are more naturally treated as uncertainty or misalignment scenarios rather than as routinely correctable quantities.
+
+\subsection*{RESULTS}
+
+\subsubsection{\texorpdfstring{Sensitivity of the H\textsubscript{2}O Cross Section to Frequency Shift}{Sensitivity of the H2O Cross Section to Frequency Shift}}\label{sensitivity-of-the-h2o-cross-section-to-frequency-shift}
+
+The DIAL differential cross section contains both online and offline contributions, but their Doppler sensitivities are highly asymmetric for the wavelength pair considered here. A channel-separation test, in which the online and offline wavelengths were Doppler-shifted separately, shows that the offline-only contribution remains only about 0.7--1.1 \% of the full Doppler-shift response across the evaluated airborne and spaceborne cases (Supplementary Table S1). Therefore, the following spectral-sensitivity analysis focuses primarily on the online channel, while Figure 5 retains the full differential-cross-section response propagated into $\varepsilon_N(z)$.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/delta_sigma_shift.png}
+\caption{Differential-cross-section response to frequency offset. Relative change of the differential absorption cross section, ($\Delta\sigma$\_D - $\Delta\sigma_0$)/$|\Delta\sigma_0|$, as a function of frequency offset $\Delta\nu$ at altitudes from 0 to 12 km. The slope at $\Delta\nu = 0$ measures the local frequency sensitivity of $\Delta\sigma$.}
+\label{fig:delta-sigma-shift}
+\end{figure}
+
+Figure 3 shows the H\textsubscript{2}O absorption cross section in the vicinity of the chosen online wavelength for four representative altitudes (0, 4, 8, and 12 km). The left panel displays a wide spectral window of $\pm$0.15 cm\textsuperscript{-1} around the online wavenumber and shows the full line shape evolution with altitude: at the surface, pressure broadening produces a broad, smooth Voigt profile with FWHM of several GHz, while at 12 km altitude the line is markedly narrower and exhibits clear individual rotational structure. The dashed vertical line marks the online wavenumber, which sits at the line peak under surface pressure conditions but lies on the high-frequency wing of the (slightly pressure-shifted) line at higher altitudes---a manifestation of the HITRAN pressure-induced line-shift coefficient.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/h2o_cross_section.png}
+\caption{H\textsubscript{2}O absorption cross section near 823 nm. Left: full $\pm$0.15 cm\textsuperscript{-1} window at four altitudes, showing line-shape evolution with altitude and the pressure-induced shift at high altitude. Right: zoomed $\pm$200 MHz window relevant to platform-motion Doppler shifts.}
+\label{fig:h2o-cross-section}
+\end{figure}
+
+The right panel zooms into the $\pm$200 MHz window relevant to platform-motion Doppler shifts. At low altitude the cross section near $\nu_{\mathrm{on}}$ varies only weakly with frequency offset, while at 12 km the slope across $\pm$200 MHz is much steeper. This altitude-dependent slope is the principal driver of the altitude dependence of $\varepsilon_N$: a fixed $\Delta\nu$ produces a much larger fractional change in $\sigma_{\mathrm{on}}$ at high altitudes, where the line is narrow, than at low altitudes, where the line is broad.
+
+Figure 4 further resolves this sensitivity in pressure-temperature space. Here the local sensitivity is defined as \(S_{\sigma}(p,T)=|(1/\sigma_{\mathrm{on}})\,\partial\sigma_{\mathrm{on}}/\partial\nu|\), and represents the relative online cross-section response to a unit frequency shift. Pressure-slice and temperature-slice spectra show that the local slope around the online frequency steepens as pressure decreases and, to a lesser extent, varies with temperature through Doppler and pressure-broadening changes. The corresponding pressure-temperature maps show that the largest local sensitivity and absolute cross-section perturbations occur under low-pressure conditions, which explains why high-altitude and high-elevation environments are more susceptible to platform-motion frequency shifts.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/pt_cross_section_sensitivity.png}
+\caption{Pressure-temperature dependence of online cross-section sensitivity. H\textsubscript{2}O online absorption cross-section response to Doppler frequency shifts under different pressure and temperature conditions. Panels summarize representative pressure and temperature slices and pressure-temperature maps of local frequency sensitivity and absolute cross-section perturbation.}
+\label{fig:pt-cross-section-sensitivity}
+\end{figure}
+
+Figure 5 then shows the corresponding finite-shift response of the differential absorption cross section, expressed as $\varepsilon_{\Delta\sigma}(\Delta\nu) = (\Delta\sigma_{\mathrm{D}}-\Delta\sigma_0)/|\Delta\sigma_0|$, at altitudes from 0 to 12 km. The slope of each curve at $\Delta\nu = 0$ measures the local frequency sensitivity of $\Delta\sigma$, while the finite value at a given $\Delta\nu$ indicates the cross-section perturbation that is propagated into the retrieval error. As expected, sensitivity grows monotonically with altitude: the same 30 MHz Doppler shift produces a fractional $\Delta\sigma$ change of $\sim$0.23 \% at the surface but $\sim$1.11 \% at 12 km. Because Equation (2) is exactly the inverse of the relative $\Delta\sigma$ change to first order, $\varepsilon_N(z)$ inherits this altitude dependence directly.
+
+\subsubsection*{Airborne Scenario}
+
+Table 1 lists the platform-motion Doppler shifts $\Delta\nu$ computed from Equations (3) and (4) for the six aircraft speeds (50--250 m s\textsuperscript{-1}) and four effective LOS angles (0.5\textdegree{}, 1\textdegree{}, 2\textdegree{}, 5\textdegree{}) considered. The shifts span 1.1 MHz (slowest aircraft, smallest LOS angle) to 53.0 MHz (fastest aircraft, 5\textdegree{}). The smaller angles represent modest pointing or attitude departures of the type that can arise from aircraft attitude, beam-steering, or instrument-alignment uncertainties in airborne lidar measurements \cite{ref18,ref19}, whereas 5\textdegree{} is retained as an aggressive bounding case associated with sustained roll, pitch, or laser-mounting misalignment.
+
+\textbf{Table 1.} Airborne platform-motion-induced Doppler shifts $\Delta\nu$ (MHz) computed from Equation (3) with v\_LOS = v sin $\alpha$.
+
+\begin{longtable}{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+$\alpha$ (deg)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+v = 50 m s\textsuperscript{-1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+v = 100 m s\textsuperscript{-1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+v = 120 m s\textsuperscript{-1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+v = 150 m s\textsuperscript{-1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+v = 200 m s\textsuperscript{-1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+v = 250 m s\textsuperscript{-1}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.5 & 1.06 & 2.12 & 2.55 & 3.18 & 4.24 & 5.30 \\
+1 & 2.12 & 4.24 & 5.09 & 6.36 & 8.48 & 10.60 \\
+2 & 4.24 & 8.48 & 10.18 & 12.72 & 16.96 & 21.20 \\
+5 & 10.59 & 21.18 & 25.42 & 31.77 & 42.36 & 52.96 \\
+\end{longtable}
+Figure 6 shows $\varepsilon_N(z)$ for four representative airborne speeds (50, 100, 200, and 250 m s\textsuperscript{-1}) and the four $\alpha$ values, after the RD broadening correction has been applied. All curves are negative because the chosen online wavelength sits on the rising edge of the (slightly pressure-shifted) line at altitude, so a positive $\Delta\nu$ moves the laser toward a higher-cross-section part of the local line shape; this increases $\Delta\sigma_D$ above $\Delta\sigma_0$ and makes the correction ratio $\Delta\sigma_0/\Delta\sigma_D$ smaller than unity. The error magnitude grows monotonically over the 0--12 km range and increases nearly linearly with both $v$ and $\alpha$, reflecting the altitude-dependent spectral slope discussed above.
+
+For the nominal $v$ = 120 m s\textsuperscript{-1} case, $|\varepsilon_N|$ at 12 km reaches 0.097 \% for $\alpha = 0.5^\circ$ and 0.935 \% for $\alpha = 5^\circ$. Across the full parameter sweep (Table 2), the largest $|\varepsilon_N|$ over 0--12 km ranges from 0.040 \% ($v$ = 50 m s\textsuperscript{-1}, $\alpha = 0.5^\circ$) to 1.872 \% ($v$ = 250 m s\textsuperscript{-1}, $\alpha = 5^\circ$). Thus, the airborne Doppler-shift bias remains below the percent level for moderate speed and pointing departures, but can approach 2 \% under the fastest and most strongly misaligned case considered. The approximate linearity with $\Delta\nu$ is expected for a first-order perturbation, while the altitude dependence follows from reduced pressure broadening and the resulting steepening of the local absorption-line slope.
+
+\textbf{Table 2.} Maximum $|\varepsilon_N|$ (\%) over 0--12 km for the airborne scenarios; columns denote aircraft speed in m s\textsuperscript{-1}.
+
+\begin{longtable}{@{}lllllll@{}}
+\toprule\noalign{}
+$\alpha$ (deg) & v = 50 & v = 100 & v = 120 & v = 150 & v = 200 & v = 250 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.5 & 0.040 & 0.081 & 0.097 & 0.121 & 0.161 & 0.201 \\
+1 & 0.081 & 0.161 & 0.193 & 0.241 & 0.320 & 0.398 \\
+2 & 0.161 & 0.320 & 0.383 & 0.477 & 0.632 & 0.785 \\
+5 & 0.398 & 0.784 & 0.935 & 1.158 & 1.521 & 1.872 \\
+\end{longtable}
+\subsubsection*{Spaceborne Scenario}
+
+Table 3 lists the spaceborne Doppler shifts for $v$ = 7 km s\textsuperscript{-1} and four representative along-track pointing offsets $\theta$. Because the orbital velocity is large, even sub-mrad offsets generate MHz-scale frequency shifts: $\Delta\nu$ is 0.17 MHz at $\theta = 0.01$ mrad and increases to 3.40 MHz at $\theta = 0.2$ mrad.
+
+\textbf{Table 3.} Spaceborne platform-motion-induced Doppler shifts $\Delta\nu$ and the corresponding maximum $|\varepsilon_N|$ over 0--16 km for v = 7 km s\textsuperscript{-1}; $\theta$ denotes the along-track pointing offset.
+
+\begin{longtable}{@{}lll@{}}
+\toprule\noalign{}
+$\theta$ (mrad) & $\Delta\nu$ (MHz) & max $|\varepsilon_N|$ (\%) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0.01 & 0.17 & 0.009 \\
+0.05 & 0.85 & 0.044 \\
+0.10 & 1.70 & 0.088 \\
+0.20 & 3.40 & 0.176 \\
+\end{longtable}
+Figure 7 shows the corresponding $\varepsilon_N(z)$ profiles, again after the RD correction. As in the airborne case, all profiles are negative for positive $\Delta\nu$ because the shifted online frequency samples a larger differential absorption cross section than the nominal case. The error magnitude grows monotonically with altitude, following the reduced pressure broadening and steeper local absorption-line slope at lower pressure. The largest pointing-offset case considered here, $\theta = 0.2$ mrad, reaches a maximum $|\varepsilon_N|$ of 0.176 \% at 16 km, while $\theta = 0.1$ mrad produces 0.088 \%.
+
+Compared with the airborne sweep, these spaceborne $\Delta\nu$ values are comparable to the mild airborne cases but much smaller than the aggressive airborne configurations. The spaceborne case is nonetheless important for the error budget because the platform velocity varies only modestly across low-Earth-orbit altitudes, the pointing offset may introduce a persistent profile-scale bias, and the 0--16 km profiling range includes the upper troposphere, where H\textsubscript{2}O concentrations are small and the spectral sensitivity is stronger. Thus, for current and near-term nadir-viewing spaceborne H\textsubscript{2}O DIAL designs, platform-motion Doppler shifts are unlikely to dominate the total retrieval error but should still be tracked as a pointing-uncertainty-driven systematic term.
+
+\subsubsection*{Global Near-Surface Distribution}
+
+We further used ERA5 single-level temperature and surface pressure fields \cite{ref20} to extend the spaceborne sensitivity analysis from a one-dimensional standard atmosphere to realistic global near-surface conditions. The near-surface layer is included because lower-tropospheric water vapor is most directly connected to surface humidity, boundary-layer moisture transport, hydrological processes, and human-relevant weather conditions. It also provides a compact way to test how realistic global pressure-temperature variability, especially topographic pressure changes, modulates the Doppler-shift error outside the idealized standard-atmosphere profile.
+
+The calculation uses the same representative spaceborne case as above ($v$ = 7 km s\textsuperscript{-1}, $\theta = 0.1$ mrad, $\Delta\nu = 1.70$ MHz) and applies the Rayleigh--Doppler-broadened online cross section. Figure 8 shows that the 2024 annual-mean near-surface error remains small globally, with $|\varepsilon_N|$ below 0.03 \%. The largest values occur primarily over high-elevation, low-pressure regions such as the Tibetan Plateau, the Andes, Greenland, and Antarctica. This pattern is consistent with the pressure-temperature sensitivity shown in Figure 4: lower pressure weakens pressure broadening, steepens the local absorption-line slope, and therefore increases the fractional response to the same $\Delta\nu$. The small near-surface magnitude indicates that global surface pressure-temperature variability is not the dominant source of platform-motion Doppler error for the representative spaceborne case; the more sensitive regime remains the low-pressure upper troposphere highlighted in the altitude-resolved profiles.
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/global_surface_doppler_error_annual_rd.png}
+\caption{Global 2024 annual-mean near-surface retrieval-error distribution. 2024 annual-mean near-surface $|\varepsilon_N|$ for the representative spaceborne case v = 7 km s\textsuperscript{-1}, $\theta = 0.1$ mrad, and $\Delta\nu = 1.70$ MHz, calculated from ERA5 single-level 2 m temperature and surface pressure fields with Rayleigh--Doppler-broadened online cross sections.}
+\label{fig:global-surface-doppler-error-annual-rd}
+\end{figure}
+
+\subsection*{DISCUSSION}
+
+\subsubsection*{Altitude Dependence of the Error}
+
+The channel-separation result in Supplementary Table S1 explains why the retrieval error is controlled predominantly by the online wavelength. The offline channel is intentionally placed in a weak and spectrally flat absorption region, so its local frequency derivative $d\sigma_{\mathrm{off}}/d\nu$ is small and contributes little to the Doppler perturbation of $\Delta\sigma$. By contrast, the online channel is positioned near a pressure-dependent H\textsubscript{2}O absorption feature whose local slope changes strongly with altitude. In practice, platform-motion Doppler sensitivity should therefore be assessed primarily through the online frequency placement and its local spectral slope.
+
+The monotonic growth of $|\varepsilon_N|$ with altitude observed in Figures 6 and 7 is a direct consequence of this altitude-dependent H\textsubscript{2}O line shape. Pressure broadening (Lorentz component of the Voigt profile) scales linearly with pressure and thus weakens substantially between the surface and the upper troposphere. The line FWHM at the chosen H\textsubscript{2}O transition decreases from several GHz at the surface to roughly 1--2 GHz at 12 km. Because the online wavelength samples the local wing of a narrowing, slightly pressure-shifted absorption feature, the local derivative $|d\sigma_{\mathrm{on}}/d\nu|$ and the corresponding fractional response to a fixed $\Delta\nu$ both increase at lower pressure. Equation (2) then maps this cross-section perturbation into the retrieval error, producing the monotonically growing $\varepsilon_N(z)$ curves of Figures 6 and 7. This behavior is expected to be common for DIAL systems that place the online wavelength close to a pressure-broadened absorption feature, although the sign and magnitude will depend on the selected line, online placement, and atmospheric state.
+
+\subsubsection*{Role of Rayleigh--Doppler Broadening}
+
+The RD convolution flattens $\sigma_{\mathrm{on}}(\nu)$ over a roughly 1.5 GHz Gaussian window, which is comparable to or larger than the H\textsubscript{2}O line FWHM at high altitudes. It therefore has two related effects: it modifies the nominal differential cross section $\Delta\sigma_0$ and it smooths the local online spectral slope that controls the response to $\Delta\nu$. Comparing $\Delta\sigma_0$ obtained with and without the RD convolution (see Equations 6--8), we find that RD broadening \emph{reduces} $|\Delta\sigma_0|$ by 4.707 \% at the surface and by 15.748 \% at 12 km. The proportionally larger reduction at altitude reflects the larger relative width of the RD kernel compared with the narrowed absorption line. Because the RD-convolved $\sigma_{\mathrm{on}}$ varies more slowly with frequency, the magnitude of $\varepsilon_N$ for a given $\Delta\nu$ is also reduced when RD broadening is included. The single-frequency approximation therefore provides a conservative sensitivity estimate for the platform-motion error budget, whereas the RD-broadened estimates reported here are more representative of a receiver that integrates the molecular Rayleigh-broadened return spectrum. We note that a complete treatment would also weight the RD-broadened and Mie-narrow contributions to the return signal by their respective backscatter ratios \cite{ref12,ref13}; that level of detail is beyond the scope of the present first-order framework but does not change the qualitative conclusions.
+
+\subsubsection*{Comparison of Airborne and Spaceborne Regimes}
+
+The airborne and spaceborne regimes differ not only in platform speed but also in the pointing geometry that is operationally plausible. Airborne speeds are much lower, but degree-scale effective LOS departures can occur under sustained attitude offsets, maneuvering, or instrument misalignment, producing Doppler shifts that are large enough to become a non-negligible bias term. In the spaceborne case, the orbital velocity is much larger, but sub-mrad along-track pointing offsets keep $\Delta\nu$ comparable to mild airborne cases and far below the aggressive airborne configurations. The practical interpretation also differs: airborne Doppler errors may be correctable when aircraft attitude and beam geometry are measured accurately, whereas a spaceborne along-track pointing offset is more naturally treated as a persistent uncertainty source unless the actual LOS geometry is available with sufficient accuracy for profile-by-profile correction.
+
+\subsubsection*{Limitations}
+
+The present analysis is intentionally a first-order sensitivity study and has several deliberate simplifications. First, the receiver is represented by an effective RD-broadened molecular channel and does not explicitly resolve Rayleigh/Mie mixing or receiver spectral response; in practice, the return is a weighted sum of molecular and aerosol/cloud backscatter components whose ratio varies with altitude, and the cross sections experienced by those components differ. Second, detector noise, atmospheric variability, and laser frequency noise are excluded from the main error budget, so the reported $\varepsilon_N(z)$ reflects only the systematic bias due to platform motion; a separate signal-to-noise and random-retrieval-error diagnostic is retained as Supplementary Fig. S1. Third, the Doppler-shift forward model assumes a constant LOS geometry over each profile; real platforms exhibit time-varying attitudes that should be statistically combined with the $\varepsilon_N(z)$ sensitivity to obtain a realistic error budget. Finally, the choice of a single online wavelength representative of one DIAL design fixes the absolute slope of $\sigma_{\mathrm{on}}$ at the line position; other H\textsubscript{2}O lines or other absorber bands will yield quantitatively different $\varepsilon_N$ values, even though the same pressure-broadening mechanism is expected to shape their altitude dependence.
+
+\subsubsection*{Future Extensions}
+
+Three extensions follow naturally from this framework. First, Rayleigh/Mie partitioning could make the RD correction backscatter-ratio-aware, especially near aerosol or cloud layers. Second, coupling the Doppler module to a full signal simulator with shot noise, dark current, thermal noise, and background light would allow systematic Doppler bias to be compared directly with random retrieval uncertainty. Third, applying the same workflow to other H\textsubscript{2}O DIAL bands (e.g., 935 nm, 1.45 \textmu m) and other DIAL species (CO\textsubscript{2}, CH\textsubscript{4}) would test how strongly the conclusions depend on line selection. The released simulation framework (see Data Availability) is structured to accommodate these extensions with minimal modification.
+
+\subsection*{CONCLUSION}
+
+We have established a simulation framework for quantifying platform-motion-induced Doppler bias in water-vapor DIAL profile retrievals. For the representative $\sim$823 nm H\textsubscript{2}O configuration considered here, using HITRAN-based cross sections, a U.S. Standard Atmosphere profile, and a Rayleigh--Doppler-broadened receiver model, the airborne error remains below 0.25 \% for moderate operating conditions (100--150 m s\textsuperscript{-1} and 0.5\textdegree{}--1\textdegree{} effective LOS pointing/attitude departures). Across the broader airborne sweep, the maximum $|\varepsilon_N(z)|$ reaches 1.872 \% only for the most aggressive case considered (250 m s\textsuperscript{-1}, 5\textdegree{}). For the spaceborne cases (7 km s\textsuperscript{-1}, 0.01--0.2 mrad along-track pointing offsets), $|\varepsilon_N(z)|$ remains below 0.176 \% up to 16 km.
+
+The dominant physical control is the frequency sensitivity of the online channel. The channel-separation diagnostic shows that the offline-only contribution accounts for only about 0.7--1.1 \% of the full Doppler-shift response, because the offline wavelength lies in a weak and spectrally flat absorption region. The altitude dependence of $|\varepsilon_N|$ in both airborne and spaceborne cases follows from pressure broadening: as pressure decreases, the H\textsubscript{2}O line narrows, the local online spectral slope steepens, and a fixed $\Delta\nu$ produces a larger fractional perturbation in the differential absorption cross section. The 2024 ERA5 near-surface diagnostic further shows that, for the representative spaceborne case with $\theta = 0.1$ mrad, global near-surface $|\varepsilon_N|$ remains below 0.03 \%, with the largest values occurring over high-elevation, low-pressure regions.
+
+When the instantaneous LOS geometry is independently known, the same formulation can define a first-order multiplicative correction factor. Otherwise, especially for nadir-viewing spaceborne operation, platform-motion Doppler shifts are better treated as a pointing-uncertainty-driven systematic term. Although the present framework deliberately excludes detector noise, multiple scattering, and detailed Rayleigh/Mie partitioning, it provides a transparent first-order benchmark for assessing Doppler-shift bias in current and future H\textsubscript{2}O DIAL designs and can be extended to other absorption bands or DIAL species.
+
+\subsection*{ACKNOWLEDGMENTS}
+
+\textbf{Acknowledgments:} \emph{(to be added)}
+
+\textbf{Author contributions:} \emph{(to be added)}
+
+\textbf{Funding:} \emph{(to be added)}
+
+\textbf{Competing interests:} The authors declare that there is no conflict of interest regarding the publication of this article.
+
+\subsection*{DATA AVAILABILITY}
+
+The simulation pipeline used to generate all results in this paper is implemented in Python and structured around a HITRAN-derived H\textsubscript{2}O cross-section look-up table. The complete code base (atmosphere model, cross-section LUT extraction, Rayleigh--Doppler broadening module, Doppler-shift forward model, error propagation, online/offline contribution diagnostic, and figure-generation scripts), the HITRAN-derived cross-section LUT, and the resulting numerical outputs (\texttt{doppler\_cases.npz}, \texttt{error\_profiles.npz}, \texttt{online\_offline\_contribution\_summary.csv}, \texttt{h2o\_cross\_section\_lut.npz}, \texttt{h2o\_cross\_section\_lut\_rd.npz}, etc.) will be deposited in a public repository upon publication. Repository accession information will be added before final submission.
+
+\clearpage
+\section*{Figure Captions}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/airborne_error_profile.png}
+\caption{Airborne retrieval-error profiles. Airborne relative water-vapor retrieval error $\varepsilon_N(z)$ for representative platform speeds v = 50, 100, 200, and 250 m s\textsuperscript{-1} and LOS angles $\alpha = 0.5^\circ$, 1\textdegree{}, 2\textdegree{}, and 5\textdegree{}.}
+\label{fig:airborne-error-profile}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=0.95\linewidth]{../../../figures/spaceborne_error_profile.png}
+\caption{Spaceborne retrieval-error profiles. Spaceborne relative water-vapor retrieval error $\varepsilon_N(z)$ for v = 7 km s\textsuperscript{-1} and $\theta = 0.01$, 0.05, 0.1, and 0.2 mrad.}
+\label{fig:spaceborne-error-profile}
+\end{figure}
+\clearpage
+
+\begin{thebibliography}{99}
+\bibitem{ref1} Held IM, Soden BJ. Water vapor feedback and global warming. Annu Rev Energy Environ. 2000;25:441--475.
+\bibitem{ref2} Sherwood SC, Roca R, Weckwerth TM, Andronova NG. Tropospheric water vapor, convection, and climate. Rev Geophys. 2010;48:RG2001.
+\bibitem{ref3} Wulfmeyer V, Bösenberg J. Ground-based differential absorption lidar for water-vapor profiling: assessment of accuracy, resolution, and meteorological applications. Appl Opt. 1998;37(18):3825--3844.
+\bibitem{ref4} Spuler SM, Repasky KS, Morley B, Moen D, Hayman M, Nehrir AR. Field-deployable diode-laser-based differential absorption lidar (DIAL) for profiling water vapor. Atmos Meas Tech. 2015;8(3):1073--1087.
+\bibitem{ref5} Wirth M, Fix A, Mahnke P, Schwarzer H, Schrandt F, Ehret G. The airborne multi-wavelength water vapor differential absorption lidar WALES: system design and performance. Appl Phys B. 2009;96:201--213.
+\bibitem{ref6} Browell EV, Ismail S, Grant WB. Differential absorption lidar (DIAL) measurements from air and space. Appl Phys B. 1998;67:399--410.
+\bibitem{ref7} Di Girolamo P, Behrendt A, Wulfmeyer V. Spaceborne profiling of atmospheric thermodynamic variables with Raman lidar: performance simulations. Opt Express. 2018;26(7):8125--8161.
+\bibitem{ref8} Bruneau D, Quaglia P, Flamant C, Pelon J. Airborne lidar LEANDRE II for water-vapor profiling in the troposphere. II. First results. Appl Opt. 2001;40(21):3462--3475.
+\bibitem{ref9} Späth F, Behrendt A, Muppa SK, Metzendorf S, Riede A, Wulfmeyer V. 3-D water vapor field in the atmospheric boundary layer observed with scanning differential absorption lidar. Atmos Meas Tech. 2016;9(4):1701--1720.
+\bibitem{ref10} Schotland RM. Errors in the lidar measurement of atmospheric gases by differential absorption. J Appl Meteorol. 1974;13(1):71--77.
+\bibitem{ref11} Gordon IE, Rothman LS, Hargreaves RJ, Hashemi R, Karlovets EV, Skinner FM, et al.~The HITRAN2020 molecular spectroscopic database. J Quant Spectrosc Radiat Transf. 2022;277:107949.
+\bibitem{ref12} Ansmann A, Bösenberg J. Correction scheme for spectral broadening by Rayleigh scattering in differential absorption lidar measurements of water vapor in the atmosphere. Appl Opt. 1987;26(15):3026--3032.
+\bibitem{ref13} Ismail S, Browell EV. Airborne and spaceborne lidar measurements of water vapor profiles: a sensitivity analysis. Appl Opt. 1989;28(17):3603--3615.
+\bibitem{ref14} Cao X, Zhang L, Zhang X, Yang S, Deng Z, Zhang X, Jiang Y. Study on the impact of the Doppler shift for CO\textsubscript{2} lidar remote sensing. Remote Sens. 2022;14(18):4620.
+\bibitem{ref15} Barton-Grimley RA, Nehrir AR. Sensitivity analysis of space-based water vapor differential absorption lidar at 823 nm. Front Remote Sens. 2024;5:1404877. doi:10.3389/frsen.2024.1404877.
+\bibitem{ref16} Behrendt A, Wulfmeyer V, Schaberl T, Bauer HS, Kiemle C, Ehret G, et al.~Intercomparison of water vapor data measured with lidar during IHOP\_2002. Part II: Airborne-to-airborne systems. J Atmos Ocean Technol. 2007;24(1):22--39.
+\bibitem{ref17} Bösenberg J. Ground-based differential absorption lidar for water-vapor and temperature profiling: methodology. Appl Opt. 1998;37(18):3845--3860.
+\bibitem{ref18} Amediek A, Fix A, Wirth M, Ehret G. Pointing verification method for spaceborne lidars. Remote Sens. 2017;9(1):56. doi:10.3390/rs9010056.
+\bibitem{ref19} Gurvich AS, Kulikov VA. Impact of pitch angle fluctuations on airborne lidar forward sensing along the flight direction. Atmos Meas Tech. 2017;10:3851--3864. doi:10.5194/amt-10-3851-2017.
+\bibitem{ref20} Hersbach H, Bell B, Berrisford P, Hirahara S, Horányi A, Muñoz-Sabater J, et al.~The ERA5 global reanalysis. Q J R Meteorol Soc. 2020;146(730):1999--2049. doi:10.1002/qj.3803.
+\end{thebibliography}
+
+\end{document}

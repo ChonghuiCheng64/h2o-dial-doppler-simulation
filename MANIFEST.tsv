@@ -1,0 +1,94 @@
+﻿relative_path`tbytes`tmegabytes
+.gitignore	312	0
+config.py	1091	0.001
+data\atmos_USS.txt	88390	0.084
+data\atmosphere_profile.npz	6964	0.007
+data\CAL_LID_L2_05kmAPro-Standard-V4-51.2022-06-12T06-14-27ZD_Subset.hdf	160074266	152.659
+data\doppler_cases.npz	4174	0.004
+data\era5_pressure_levels_monthly_2024_1deg.nc	102359784	97.618
+data\era5_surface_monthly_2024_1deg.nc	7215971	6.882
+data\error_profiles.npz	95850	0.091
+data\global_6km_doppler_error_2024_annual_rd.npz	2700135	2.575
+data\global_surface_doppler_error_2024.npz	4178365	3.985
+data\global_surface_doppler_error_2024_annual_rd.npz	1049293	1.001
+data\global_surface_doppler_error_2024_rd.npz	4178365	3.985
+data\global_surface_rd_pt_cache_v7000_theta0p1.npz	93946	0.09
+data\h2o_cross_section_lut.npz	872978	0.833
+data\h2o_cross_section_lut_rd.npz	872978	0.833
+data\online_offline_contribution_summary.csv	614	0.001
+data\online_offline_contribution_summary.npz	1755	0.002
+data\pt_cross_section_sensitivity.npz	259212	0.247
+data\py4cats_full_lut\h2o_py4cats_full_lut_axes.npz	651680	0.621
+data\py4cats_full_lut\h2o_py4cats_full_xs_float32.npy	3502764128	3340.496
+data\py4cats_validation\H2O_py4cats_validation_xs.txt	16438450	15.677
+data\py4cats_validation\h2o_validation_lines.vSEan	787	0.001
+data\py4cats_validation\hitran_h2o_12151p6535_12151p9669ppar	810	0.001
+data\py4cats_validation\pt_grid_200_1000hpa_200_310k.txt	12152	0.012
+data\py4cats_validation\py4cats_validation_lut.npz	11161782	10.645
+data\py4cats_validation\sitecustomize.py	82	0
+data\py4cats_wide_spectrum\__pycache__\sitecustomize.cpython-312.pyc	426	0
+data\py4cats_wide_spectrum\h2o_9975p0000_14310p7143.vSEan	3354137	3.199
+data\py4cats_wide_spectrum\h2o_inset_online_offline.npz	5430322	5.179
+data\py4cats_wide_spectrum\h2o_wide_700_1000nm.npz	38639794	36.85
+data\py4cats_wide_spectrum\h2o_wide_spectrum_700_1000nm.npz	44071712	42.03
+data\py4cats_wide_spectrum\hitran_h2o_9975p0000_14310p7143.par	9877950	9.42
+data\py4cats_wide_spectrum\py4cats_inset_online_offline.log	1358	0.001
+data\py4cats_wide_spectrum\py4cats_wide_700_1000nm.log	1328	0.001
+data\py4cats_wide_spectrum\sitecustomize.py	82	0
+data\rayleigh_fraction_sensitivity.npz	1488	0.001
+data\snr_rre_profiles.npz	13712	0.013
+figures\airborne_error_profile.png	181785	0.173
+figures\delta_sigma_shift.png	102602	0.098
+figures\Doppler geometry schematic.png	743321	0.709
+figures\global_6km_doppler_error_annual_rd.png	1091402	1.041
+figures\h2o_cross_section.png	150999	0.144
+figures\h2o_wide_absorption_700_1000nm.png	129846	0.124
+figures\P.pptx	1467654	1.4
+figures\pt_cross_section_sensitivity.png	245066	0.234
+figures\rayleigh_fraction_sensitivity.png	126862	0.121
+figures\simulation_flowchart.png	142180	0.136
+figures\simulation_software.png	357922	0.341
+figures\snr_rre_profiles.png	64313	0.061
+figures\spaceborne_error_profile.png	135161	0.129
+LICENSE	1088	0.001
+outputs\md_to_cas_latex_figure_test\default\cas-common.sty	76688	0.073
+outputs\md_to_cas_latex_figure_test\default\cas-sc.cls	4410	0.004
+outputs\md_to_cas_latex_figure_test\default\Manuscript for Doppler Shift of DIAL.tex	51494	0.049
+outputs\md_to_cas_latex_figure_test\default\Supplementary Materials for Doppler Shift of DIAL.tex	8320	0.008
+outputs\md_to_cas_latex_figure_test\inline\cas-common.sty	76688	0.073
+outputs\md_to_cas_latex_figure_test\inline\cas-sc.cls	4410	0.004
+outputs\md_to_cas_latex_figure_test\inline\Manuscript for Doppler Shift of DIAL.tex	51494	0.049
+outputs\md_to_cas_latex_figure_test\inline\Supplementary Materials for Doppler Shift of DIAL.tex	8320	0.008
+outputs\outputs.md	7453	0.007
+paper\Basic Papers\Cover Letter for Doppler Shift of DIAL.md	5681	0.005
+paper\Basic Papers\Manuscript for Doppler Shift of DIAL.md	64449	0.061
+paper\project_manuscript\manuscript\Cover Letter for Doppler Shift of DIAL.docx	18761	0.018
+paper\project_manuscript\manuscript\Manuscript for Doppler Shift of DIAL.docx	3168652	3.022
+paper\project_manuscript\manuscript\review\AI Review Comments.md	11170	0.011
+paper\project_manuscript\manuscript\review\Liu Qun's Review Comments.md	4498	0.004
+paper\project_manuscript\manuscript\review\Manuscript for Doppler Shift of DIAL_20260509_RELQ.docx	2469975	2.356
+paper\project_manuscript\manuscript\review\Response to comments.pdf	701198	0.669
+paper\project_manuscript\manuscript\tmp\Manuscript for Doppler Shift of DIAL_20260512.docx	2274141	2.169
+paper\project_manuscript\manuscript\Word版本公式&图片&表格&引用.docx	67818	0.065
+paper\project_manuscript\manuscript\论文思维导图.jpg	7002967	6.679
+README.md	2468	0.002
+README_BACKUP.md	1960	0.002
+requirements.txt	275	0
+scripts\01_make_atmosphere_profile.py	1812	0.002
+scripts\02_load_h2o_cross_section.py	3437	0.003
+scripts\02b_rayleigh_doppler.py	3798	0.004
+scripts\03_doppler_shift_model.py	3662	0.003
+scripts\04_error_propagation.py	5172	0.005
+scripts\05_snr_rre.py	6954	0.007
+scripts\06_plot_results.py	16945	0.016
+scripts\07_plot_pt_sensitivity.py	7901	0.008
+scripts\08_py4cats_validation_lut.py	12851	0.012
+scripts\09_plot_pt_sensitivity_high_lut_res.py	6205	0.006
+scripts\10_build_py4cats_full_lut.py	16015	0.015
+scripts\11_plot_global_surface_error.py	22040	0.021
+scripts\12_online_offline_contribution.py	6515	0.006
+scripts\13_plot_rayleigh_fraction_sensitivity.py	7423	0.007
+scripts\14_plot_h2o_wide_absorption.py	11305	0.011
+scripts\15_plot_global_6km_error.py	24256	0.023
+scripts\h2o_lut.py	6136	0.006
+scripts\run_all.py	1724	0.002

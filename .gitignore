@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+*.tmp.*
+Thumbs.db
+
+# Large generated inputs
+data/py4cats_full_lut/h2o_py4cats_full_xs_float32.npy
+data/c03Lookuptable_H2O_Half.mat
+data/era5_*monthly*.nc
+data/CAL_LID_*.hdf
+
+# Local/private materials
+00参考资料/
+context backup/
+manuscript_old version/
+figures/old version/
+release/
